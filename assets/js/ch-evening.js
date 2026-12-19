@@ -10,6 +10,10 @@
    camera, which lifts to the sky for the drones, and the master for the finale (see HOLD_FROM).
    It sends nothing to any show equipment.
 
+   The formal opening (minutes 0 to 12: anthem, Quran, welcome, speeches) is shown in the four
+   pictures Zaid supplied, in Zaid/evening; the model has no figures for those moments. The
+   model keeps the minute underneath and takes the screen back at minute 12.
+
    States: rest (the reception, nothing touched; the headline is up) → playing ⇄ paused → ended.
    Review parameters (before the hash, with #evening):
      ?minute=<-1..45>   hold that minute, paused (-1 is the reception before the ceremony)
@@ -37,6 +41,15 @@
      hand-over is not seen. */
   var HOLD_FROM = 41;
   var UNSET = -9;
+  /* a cue shown in a picture: where its slow push ends, in picture pixels, and the column it starts
+     from (which only shows on a tall phone, where the sides are cropped) */
+  var PHOTO = {
+    anthem: { zoom: 1.06, fx: 836, fy: 500, from: 836 },
+    quran: { zoom: 1.07, fx: 1010, fy: 490, from: 1010 },
+    welcome: { zoom: 1.05, fx: 810, fy: 480, from: 810 },
+    speeches: { zoom: 1.08, fx: 836, fy: 500, from: 836 }
+  };
+  var photoKey = null, photoAsk = 0, warm = [];
 
   var cues = E.cues;
   var el, head, deck, beatEl, beatTitle, beatLine, playBtn, scrub, line, ruler, segs = [], segBefore, clock, clockNum, sheet;
@@ -112,6 +125,20 @@
     swapTimer = window.setTimeout(function () { writeCue(i); }, 260);
   }
 
+  function showPhoto(i) {
+    var c = i < 0 ? null : cues[i], p = c && App.still ? PHOTO[c.key] : null, key = p ? c.key : null;
+    if (key === photoKey) return;
+    var up = photoKey !== null && document.body.getAttribute('data-backdrop') === 'still', ask = ++photoAsk;
+    photoKey = key;
+    el.classList.toggle('is-photo', !!p);
+    if (!p) { App.setBackdrop('maquette'); return; }
+    App.showStill(key, { cut: !up, seconds: 0.5, fit: 'auto', view: { zoom: 1, fx: p.from, fy: 470 } }).then(function () {
+      if (!active || ask !== photoAsk) return;      /* the evening has moved on, or the chapter is closed */
+      App.setBackdrop('still');
+      if (!R.prefs.reducedMotion && R.frozenTime == null) App.still.tweenView({ zoom: p.zoom, fx: p.fx, fy: p.fy }, 9, 'out');
+    });
+  }
+
   /* the one place the minute changes. o.fromScrub: the line of time already shows it;
      o.instant: no caption transition (a drag); o.quiet: no sound (a fast drag) */
   function setMinute(v, o) {
@@ -125,6 +152,7 @@
     if (i !== cueIndex) {
       var first = cueIndex === UNSET;
       showCue(i, o.instant || first);
+      showPhoto(i);
       if (!first && !o.quiet && R.Audio) R.Audio.play('tick');
     }
     if (R.Audio && !o.quiet) R.Audio.setIntensity(arc(minute));
@@ -272,6 +300,8 @@
       var mq = m();
       if (mq) mq.ease = 0.5;
       dragging = false; fast = false;
+      photoKey = null;
+      if (!warm.length) Object.keys(PHOTO).forEach(function (k) { var im = new Image(); im.src = App.ref(k); warm.push(im); });
       cueIndex = UNSET; shownMinute = null; shownBefore = null;
       setPlaying(false);
       setMinute(forced != null ? forced : MIN);
@@ -280,7 +310,7 @@
     },
 
     leave: function () {
-      active = false;
+      active = false; photoAsk++; photoKey = null;
       setPlaying(false);
       dragging = false; fast = false;
       window.clearTimeout(swapTimer);

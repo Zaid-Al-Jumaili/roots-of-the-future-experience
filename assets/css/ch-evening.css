@@ -163,3 +163,12 @@
 body.calm #ch-evening.is-rest .ev-play::after { animation: none; }
 body.calm .ev-head { transition: opacity 0.4s linear; }
 body.calm #ch-evening:not(.is-rest) .ev-head { transform: none; }
+
+/* a phone on its side keeps the caption at the top, over the lit leaves of the pictures */
+@media (max-height: 520px) {
+  #ch-evening.is-photo .ev-beat { isolation: isolate; }
+  #ch-evening.is-photo .ev-beat::before {
+    content: ""; position: absolute; z-index: -1; inset: -70px -60px -34px -90px; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(3, 5, 9, 0.9), rgba(3, 5, 9, 0.66) 55%, rgba(3, 5, 9, 0));
+  }
+}

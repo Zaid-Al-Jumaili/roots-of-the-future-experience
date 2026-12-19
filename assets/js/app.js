@@ -65,7 +65,8 @@
   function safe(fn, ctx, a, b) { try { return fn ? fn.call(ctx, a, b) : undefined; } catch (e) { note((ctx && ctx.id ? ctx.id + ': ' : '') + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); } }
 
   /* ---------- shared backdrops ---------- */
-  App.ref = function (n) { return 'Zaid/refs/' + n + '.png'; };
+  /* 0-7 are the concept stills; a name is a picture of the evening's programme */
+  App.ref = function (n) { return typeof n === 'string' ? 'Zaid/evening/' + n + '.webp' : 'Zaid/refs/' + n + '.png'; };
 
   /* Film clips for the pictures. The clips sit in Zaid/media and are listed in Zaid/media/media.js.
      App.clip(3) or App.clip({ shot: 3, from, loop, mix, wait, armed, force, onstate }) gives what the picture engine
@@ -121,7 +122,7 @@
       p = App.stillIndex < 0 || opts.cut ? s.load(src, look) : s.swap(src, opts.seconds == null ? 0.9 : opts.seconds, look);
     }
     App.stillIndex = n; App.stillClip = key;
-    $('still-canvas').setAttribute('aria-label', C.alt[n] || '');
+    $('still-canvas').setAttribute('aria-label', C.alt[n] || (C.altEvening && C.altEvening[n]) || '');
     if (opts.view) { if (opts.tween) s.tweenView(opts.view, opts.tween, opts.ease || 'inOut'); else s.setView(opts.view); }
     App.stillReady = p.catch(function () { /* a missing picture must never stop the show */ });
     return App.stillReady;
