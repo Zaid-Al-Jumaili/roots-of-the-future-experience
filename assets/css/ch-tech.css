@@ -1,0 +1,152 @@
+/* Chapter 6 · the technologies: eight cards, one on stage at a time. The picture fills the screen;
+   the type sits low on the reading side (right) and a rail of eight small pictures runs along the
+   bottom. On tall phones the script puts class tc-band on the section (tc-side otherwise) and
+   --tc-top at the lower edge of the picture window: the type lives under it. */
+
+#ch-tech { --tc-top: 52%; }
+
+/* a soft shade in the reading corner only, so the upper part of every picture stays untouched */
+.tc-shade {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(80% 98% at 100% 100%, rgba(3, 5, 9, 0.92) 0%, rgba(3, 5, 9, 0.8) 28%, rgba(3, 5, 9, 0.42) 58%, rgba(3, 5, 9, 0) 100%);
+}
+#ch-tech > .tc-shade { pointer-events: none; }
+
+/* ---------- the reading block ---------- */
+.tc-copy {
+  position: relative; z-index: 1;
+  align-self: flex-start;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: clamp(2px, 0.7vh, 12px);
+  width: clamp(280px, 35vw, 44em); max-width: 100%;
+  margin-bottom: clamp(14px, 2.8vh, 36px);
+}
+.tc-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1em 0.9em; }
+.tc-count {
+  font-weight: 500; font-size: clamp(13px, 1.05vw, 19px); color: var(--ink);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85);
+}
+.tc-sub {
+  font-size: clamp(13px, 1.05vw, 19px); color: var(--ink-2);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.7);
+}
+.tc-type { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(2px, 0.6vh, 10px); width: 100%; }
+.tc-head, .tc-body, .tc-how { width: 100%; }
+
+.tc-title {
+  font-size: clamp(36px, 5.5vw, 116px); line-height: 1.24;
+  text-wrap: balance;
+  text-shadow: 0 2px 34px rgba(0, 0, 0, 0.7), 0 0 5px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.5s var(--ease-soft), transform 0.7s var(--ease);
+}
+.tc-line {
+  font-size: clamp(18px, 1.9vw, 38px); line-height: 1.6;
+  max-width: 100%;
+  text-wrap: balance;
+  color: var(--ink);
+  text-shadow: 0 1px 22px rgba(0, 0, 0, 0.85), 0 0 4px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.3s var(--ease-soft);
+}
+.tc-how { transition: opacity 0.3s var(--ease-soft); }
+#ch-tech .more { max-width: 100%; }
+#ch-tech .more summary { min-height: 44px; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85); }
+#ch-tech .more p { margin-top: 0.1em; text-shadow: 0 1px 16px rgba(0, 0, 0, 0.85); }
+/* one card hands over to the next: the title and its line step out, then the new ones arrive */
+.tc-type.is-swapping .tc-title { opacity: 0; transform: translateY(10px); transition-duration: 0.26s; }
+.tc-type.is-swapping .tc-line, .tc-type.is-swapping .tc-how { opacity: 0; transition-duration: 0.2s; }
+
+/* ---------- the rail: eight small pictures, one of them lit ---------- */
+.tc-foot { position: relative; z-index: 1; align-self: flex-start; max-width: calc(100% + 16px); margin: -8px; }
+#ch-tech .tc-rail {
+  display: flex; flex-wrap: nowrap; align-items: flex-start;
+  gap: clamp(8px, 0.8vw, 16px);
+  max-width: 100%;
+  padding: 8px;                               /* room for the focus ring and the glow inside the scroller */
+  overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+#ch-tech .tc-rail::-webkit-scrollbar { display: none; }
+#ch-tech .tc-rail .chip {
+  position: relative; flex: none;
+  display: flex; flex-direction: column; align-items: stretch; gap: clamp(3px, 0.45vh, 6px);
+  width: clamp(84px, 6.5vw, 152px); min-height: 44px; padding: 0;
+  border: 0; border-radius: clamp(6px, 0.55vw, 12px);
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--ink-2);
+  font-size: clamp(12.5px, 0.95vw, 18px); line-height: 1.35; text-align: center; white-space: nowrap;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+  transition: color 0.4s var(--ease-soft), transform 0.25s var(--ease);
+}
+.tc-thumb {
+  position: relative; display: block;
+  aspect-ratio: 2 / 1;                        /* keep in step with THUMB in ch-tech.js */
+  border-radius: inherit;
+  background-color: #0b0d12; background-repeat: no-repeat;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.9);
+  opacity: 0.5;
+  transition: opacity 0.6s var(--ease-soft);
+}
+.tc-thumb::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(247, 236, 214, 0.2);
+}
+/* the ring of the lit one: a separate layer, so only opacity moves */
+.tc-thumb::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--gold-hi), 0 0 22px -2px var(--accent);
+  opacity: 0; transition: opacity 0.6s var(--ease-soft);
+}
+/* the hairline that fills over the length of the loop */
+.tc-bar {
+  display: block; height: 2px; border-radius: 2px; overflow: hidden;
+  background: rgba(247, 236, 214, 0.18);
+  opacity: 0; transition: opacity 0.6s var(--ease-soft);
+}
+.tc-bar b {
+  display: block; width: 100%; height: 100%;
+  background: linear-gradient(to left, var(--gold-hi), var(--accent));
+  transform: scaleX(0); transform-origin: 100% 50%;
+}
+.tc-name { display: block; overflow: hidden; text-overflow: ellipsis; }
+#ch-tech .tc-rail .chip:hover { color: var(--ink); }
+#ch-tech .tc-rail .chip:hover .tc-thumb { opacity: 0.86; }
+#ch-tech .tc-rail .chip[aria-checked="true"] { background: none; color: var(--gold-hi); }
+#ch-tech .tc-rail .chip[aria-checked="true"] .tc-thumb,
+#ch-tech .tc-rail .chip[aria-checked="true"] .tc-thumb::after,
+#ch-tech .tc-rail .chip[aria-checked="true"] .tc-bar { opacity: 1; }
+#ch-tech .tc-rail .chip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; border-radius: clamp(6px, 0.55vw, 12px); }
+
+/* ---------- tall phones: the type lives under the picture window, the rail above the pager ---------- */
+#ch-tech.tc-band .tc-shade { display: none; }
+#ch-tech.tc-band .tc-copy {
+  position: absolute; inset-inline: var(--pad); top: var(--tc-top);
+  width: auto; margin: 0; gap: 4px;
+}
+#ch-tech.tc-band .tc-title { font-size: clamp(30px, 9.4vw, 72px); line-height: 1.22; }
+#ch-tech.tc-band .tc-line { font-size: clamp(16.5px, 4.7vw, 32px); line-height: 1.55; }
+#ch-tech.tc-band .tc-count, #ch-tech.tc-band .tc-sub, #ch-tech.tc-band .tag { font-size: clamp(12.5px, 3.4vw, 20px); }
+#ch-tech.tc-band .more p { font-size: clamp(14px, 3.9vw, 22px); line-height: 1.6; }
+#ch-tech.tc-band .tc-copy.is-more .tc-body { display: none; }      /* the answer takes the place of the line */
+#ch-tech.tc-band .tc-foot { width: calc(100% + 16px); }
+#ch-tech.tc-band .tc-rail .chip { width: clamp(84px, 23vw, 150px); font-size: clamp(12.5px, 3.3vw, 20px); }
+
+@media (max-height: 700px) {
+  #ch-tech.tc-band .tc-title { font-size: clamp(26px, 8.2vw, 56px); }
+  #ch-tech.tc-band .tc-line { font-size: clamp(15px, 4.3vw, 26px); }
+  #ch-tech.tc-band .tc-sub { display: none; }
+}
+
+/* ---------- short, wide screens (a phone on its side) ---------- */
+@media (max-height: 520px) {
+  #ch-tech.tc-side .tc-copy { width: clamp(260px, 42vw, 40em); gap: 0; margin-bottom: clamp(6px, 2.4vh, 14px); }
+  #ch-tech.tc-side .tc-title { font-size: clamp(26px, 10.5vh, 50px); line-height: 1.2; }
+  #ch-tech.tc-side .tc-line { font-size: clamp(15px, 4.5vh, 22px); line-height: 1.5; }
+  #ch-tech.tc-side .tc-sub { display: none; }
+  #ch-tech.tc-side .more summary { padding: 2px 0; }                 /* still 44px tall: it is a touch target */
+  #ch-tech.tc-side .tc-rail .chip { width: clamp(64px, 8.4vw, 96px); font-size: 12px; gap: 2px; }
+  #ch-tech.tc-side .tc-copy.is-more .tc-body { display: none; }
+}
+
+/* ---------- calm version ---------- */
+body.calm .tc-title { transform: none !important; transition: opacity 0.3s linear; }

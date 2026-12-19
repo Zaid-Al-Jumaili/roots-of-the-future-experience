@@ -1,0 +1,114 @@
+/* Chapter 4 · the launch: carry the seed to the circle, then the 60-second cue */
+
+#ch-launch { justify-content: space-between; }
+
+.la-head { margin-top: clamp(4px, 1.6vh, 26px); transition: opacity 0.6s var(--ease-soft), transform 0.9s var(--ease); }
+.la-head .h-1 { font-size: clamp(34px, 5.4vw, 104px); }
+/* once the seed has left the hand the headline also leaves the layout, so the controls keep the whole height on a short screen */
+#ch-launch:not([data-state="ready"]) .la-head { position: absolute; opacity: 0; transform: translateY(-14px); pointer-events: none; }
+
+/* the dotted path from the seed to the circle: shows what to do without a word */
+.la-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.5s var(--ease-soft); }
+.la-arc path { fill: none; stroke: var(--gold-hi); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 13; opacity: 0.6; animation: la-dash 1.5s linear infinite; }
+@keyframes la-dash { to { stroke-dashoffset: -28; } }
+#ch-launch:not([data-state="ready"]) .la-arc, #ch-launch.is-dragging .la-arc { opacity: 0; }
+
+/* the circle on the glass */
+.la-target { --tr: 60px; position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity 0.6s var(--ease-soft); }
+.la-target i {
+  position: absolute; left: calc(var(--tr) * -1.3); top: calc(var(--tr) * -0.62);
+  width: calc(var(--tr) * 2.6); height: calc(var(--tr) * 1.24);
+  border-radius: 50%; border: 1.5px dashed var(--gold-hi); opacity: 0.75;
+  animation: la-pulse 2.4s ease-in-out infinite;
+  transition: box-shadow 0.3s, opacity 0.3s;
+}
+.la-target span {
+  position: absolute; top: calc(var(--tr) * 0.8); left: 0; transform: translateX(-50%);
+  padding: 1px 14px; border-radius: 999px; white-space: nowrap;
+  background: rgba(5, 8, 14, 0.7); color: var(--gold-hi);
+  font-weight: 500; font-size: clamp(14px, 1.15vw, 21px);
+}
+@keyframes la-pulse { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.06); } }
+#ch-launch.is-near .la-target i { border-style: solid; opacity: 1; box-shadow: 0 0 34px var(--accent), inset 0 0 24px rgba(255, 157, 60, 0.35); }
+#ch-launch:not([data-state="ready"]):not([data-state="flying"]) .la-target { opacity: 0; }
+
+/* the seed itself: a cut-out of the concept render, so it is the same seed as in the pictures */
+.la-seed {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  padding: 0; border: 0; background: none;
+  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+  filter: drop-shadow(0 0 22px rgba(243, 200, 119, 0.62)) drop-shadow(0 14px 16px rgba(0, 0, 0, 0.7));
+  transition: opacity 0.7s var(--ease-soft);
+  will-change: transform;
+}
+.la-seed:active { cursor: grabbing; }
+.la-seed-img { display: block; width: 100%; background-repeat: no-repeat; }
+#ch-launch[data-state="ready"] .la-seed-img { animation: la-float 3.4s ease-in-out infinite; }
+#ch-launch.is-dragging .la-seed-img { animation: none; }
+@keyframes la-float { 0%, 100% { transform: translateY(-5%) rotate(-2deg); } 50% { transform: translateY(5%) rotate(2deg); } }
+#ch-launch:not([data-state="ready"]):not([data-state="flying"]) .la-seed { opacity: 0; pointer-events: none; }
+.la-seed:focus-visible { outline: none; }
+.la-seed:focus-visible::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; border: 2px solid var(--gold-hi); }
+
+/* caption and transport */
+.la-deck { position: relative; isolation: isolate; margin-top: auto; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 14px); transition: opacity 0.8s var(--ease-soft), transform 1s var(--ease), visibility 0s; }
+/* a soft floor of shade under the controls, so the labels never fight the lit console and the aisle roots */
+.la-deck::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: clamp(-90px, -9vh, -40px); bottom: -40vh; left: -50vw; right: -50vw;
+  background: linear-gradient(180deg, rgba(3, 5, 9, 0) 0%, rgba(3, 5, 9, 0.46) 26%, rgba(3, 5, 9, 0.74) 58%, rgba(3, 5, 9, 0.86) 100%);
+}
+#ch-launch .beat-title, #ch-launch .beat-line { text-shadow: 0 1px 18px rgba(0, 0, 0, 0.9), 0 0 3px rgba(0, 0, 0, 0.6); }
+#ch-launch[data-state="ready"] .la-deck, #ch-launch[data-state="flying"] .la-deck { opacity: 0; visibility: hidden; transform: translateY(18px); transition: opacity 0.4s var(--ease-soft), transform 0.4s, visibility 0s linear 0.4s; }
+.la-transport { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 22px); }
+.la-line { flex: 1; min-width: 0; }
+.la-clock { min-width: 3.6em; text-align: end; font-weight: 300; font-size: clamp(20px, 1.9vw, 36px); line-height: 1; color: var(--gold-hi); }
+.la-strip { display: flex; margin-top: -10px; }
+.la-strip button {
+  flex: 1 1 0; min-width: 0; padding: 2px 6px 2px 2px; border: 0; background: none; cursor: pointer;
+  text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--ink-3); font-weight: 500; font-size: clamp(11.5px, 0.86vw, 15.5px); line-height: 1.5;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  transition: color 0.3s;
+}
+.la-strip button.is-past { color: var(--ink-2); }
+.la-strip button.is-on { color: var(--gold-hi); }
+.la-strip button:hover { color: var(--ink); }
+.la-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+/* video or light model; the speed choice belongs to the model */
+.la-modes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.la-modes [hidden] { display: none; }
+#ch-launch[data-view="film"] .la-speed { display: none; }
+/* footage is brighter than the model: the words get a deeper floor */
+#ch-launch[data-view="film"] .la-deck::before {
+  top: clamp(-150px, -15vh, -70px);
+  background: linear-gradient(180deg, rgba(3, 5, 9, 0) 0%, rgba(3, 5, 9, 0.52) 24%, rgba(3, 5, 9, 0.8) 52%, rgba(3, 5, 9, 0.92) 100%);
+}
+.la-foot .note { flex: 1 1 12em; }
+#ch-launch[data-state="ended"] .la-end .btn--gold { animation: la-ready 2.2s ease-in-out infinite; }
+@keyframes la-ready { 0%, 100% { box-shadow: 0 0 0 1px rgba(255, 227, 166, 0.35), 0 14px 44px -12px rgba(243, 200, 119, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(255, 227, 166, 0.16), 0 14px 54px -8px rgba(243, 200, 119, 0.9); } }
+
+@media (max-width: 860px) {
+  .la-strip { display: none; }
+  .la-foot .note { order: 3; flex-basis: 100%; }
+  #ch-launch .beat { min-height: 4.4em; }
+}
+/* between a phone and a wide desk screen the beat names take two short lines instead of being cut */
+@media (min-width: 861px) and (max-width: 1599px) {
+  .la-strip { align-items: flex-start; }
+  .la-strip button { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+}
+@media (max-height: 520px) {
+  .la-strip { display: none; }
+  /* the line that says this is a simulation stays on every screen: here it shares the row with the buttons */
+  .la-foot .note { order: 0; flex: 1 1 8em; }
+  #ch-launch .beat { min-height: 0; }
+  #ch-launch .beat .beat-title { font-size: clamp(22px, 8vh, 40px); }
+  .la-head .h-1 { font-size: clamp(26px, 10vh, 54px); }
+}
+body.calm .la-arc path, body.calm .la-target i, body.calm #ch-launch[data-state="ready"] .la-seed-img, body.calm #ch-launch[data-state="ended"] .la-end .btn--gold { animation: none; }
+
+@media (max-height: 520px) {
+  /* on a phone held sideways the word under the circle takes the counter's place */
+  body[data-chapter="launch"]:has(#ch-launch[data-state="ready"]) #pager-count { visibility: hidden; }
+}

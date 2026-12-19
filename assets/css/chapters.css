@@ -1,0 +1,152 @@
+/* Roots of the Future · shared chapter components
+   Pieces more than one chapter uses. Each chapter's own layout lives in ch-<id>.css.
+   Everything here is right to left and uses logical properties. */
+
+/* ---------- headline block ---------- */
+.ch-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, 1vh, 16px); max-width: min(100%, 46em); }
+.ch-head .lede { margin-top: 0.2em; }
+
+/* a narration line set large: the film's voice, readable with the sound off */
+.say {
+  font-weight: 300;
+  font-size: clamp(24px, 3.3vw, 62px);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 24em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.7);
+  text-wrap: balance;
+}
+.say--s { font-size: clamp(20px, 2.2vw, 40px); max-width: 28em; }
+
+/* word-by-word entrance (Roots.ui.words) */
+.words > span {
+  display: inline-block;
+  opacity: 0; transform: translateY(0.35em);
+  transition: opacity 0.7s var(--ease-soft), transform 0.9s var(--ease);
+}
+.chapter.is-active .words > span, .words.is-shown > span, .is-shown .words > span {
+  opacity: 1; transform: none;
+  transition-delay: calc(var(--i, 0) * 70ms + 300ms);
+}
+.words.is-held > span { opacity: 0 !important; transform: translateY(0.35em) !important; transition-delay: 0s !important; }
+
+/* ---------- scrubber (Roots.ui.scrubber) ---------- */
+.scrub {
+  --v: 0;
+  position: relative; width: 100%;
+  padding-block: 18px;            /* generous touch target around a thin line */
+  cursor: pointer; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+.scrub-track { position: relative; height: 4px; border-radius: 4px; background: rgba(247, 236, 214, 0.16); }
+.scrub-fill {
+  position: absolute; inset-block: 0; inset-inline-start: 0;
+  width: calc(var(--v) * 100%);
+  border-radius: 4px;
+  background: linear-gradient(to left, var(--gold-hi), var(--accent));
+  box-shadow: 0 0 14px var(--accent);
+}
+[dir="ltr"] .scrub-fill { background: linear-gradient(to right, var(--gold-hi), var(--accent)); }
+.scrub-marks i {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  inset-inline-start: calc(var(--at) * 100%);
+  background: var(--night); opacity: 0.9;
+}
+.scrub-thumb {
+  position: absolute; top: 50%;
+  inset-inline-start: calc(var(--v) * 100%);
+  width: 20px; height: 20px; margin-top: -10px; margin-inline-start: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff6dd, var(--gold-hi) 45%, var(--accent));
+  box-shadow: 0 0 0 5px rgba(243, 200, 119, 0.16), 0 0 22px var(--accent);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+.scrub:hover .scrub-thumb, .scrub.is-dragging .scrub-thumb { transform: scale(1.25); }
+.scrub:focus-visible { outline: none; }
+.scrub:focus-visible .scrub-thumb { box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--gold-hi), 0 0 22px var(--accent); }
+
+/* ---------- chip row (Roots.ui.chips) ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: clamp(6px, 0.6vw, 12px); }
+.chip {
+  min-height: 44px; padding: 0.4em 1.1em;
+  border-radius: 999px; border: 1px solid var(--hairline);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--ink-2); font-weight: 500; font-size: clamp(15px, 1.15vw, 21px); line-height: 1.3;
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.3s var(--ease-soft), color 0.3s, border-color 0.3s, transform 0.25s var(--ease);
+}
+.chip:hover { border-color: var(--accent); color: var(--ink); }
+.chip:active { transform: scale(0.96); }
+.chip[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip:focus-visible { border-radius: 999px; }
+.chips--s .chip { position: relative; min-height: 38px; font-size: clamp(13.5px, 1vw, 18px); padding: 0.3em 0.9em; }
+/* the small chip keeps a full-size touch area */
+.chips--s .chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* ---------- "how does it work?" ---------- */
+.more { max-width: 34em; }
+.more summary {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  list-style: none; cursor: pointer;
+  color: var(--accent); font-weight: 500; font-size: clamp(14px, 1.05vw, 19px);
+  padding: 6px 0; border-radius: 6px;
+}
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before {
+  content: "+"; display: inline-grid; place-items: center;
+  width: 1.5em; height: 1.5em; border-radius: 50%;
+  border: 1px solid currentColor; font-weight: 400; line-height: 1;
+  transition: transform 0.35s var(--ease);
+}
+.more[open] summary::before { transform: rotate(45deg); }
+.more p { margin-top: 0.5em; color: var(--ink-2); font-size: clamp(14.5px, 1.1vw, 20px); line-height: 1.75; }
+
+/* ---------- hotspot: a breathing point of light on a picture ---------- */
+.hotspot {
+  position: absolute; z-index: 2;
+  width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0;
+  left: 0; top: 0;                 /* placed with transform by the chapter */
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+  display: grid; place-items: center;
+}
+.hotspot::before {
+  content: ""; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 0 4px rgba(255, 227, 166, 0.25), 0 0 26px 6px rgba(243, 200, 119, 0.7);
+  transition: transform 0.35s var(--ease);
+}
+.hotspot::after {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%;
+  border: 1px solid var(--gold-hi); opacity: 0;
+  animation: hotspot-ring 2.8s var(--ease-soft) infinite;
+  animation-delay: calc(var(--i, 0) * 0.45s);
+}
+.hotspot:hover::before, .hotspot[aria-expanded="true"]::before, .hotspot.is-on::before { transform: scale(1.5); }
+.hotspot span {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 2px 12px; border-radius: 999px;
+  background: rgba(5, 8, 14, 0.72); color: var(--ink);
+  font-weight: 500; font-size: clamp(13px, 1vw, 18px);
+  pointer-events: none;
+}
+@keyframes hotspot-ring { 0% { transform: scale(0.5); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* ---------- small pieces ---------- */
+.stat { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.stat b { font-weight: 300; font-size: clamp(34px, 4.2vw, 84px); color: var(--gold-hi); }
+.stat span { font-size: clamp(13px, 1.05vw, 19px); color: var(--ink-2); font-weight: 500; }
+.stat b, .stat span { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.7); }   /* figures often sit on a lit picture */
+.illus { opacity: 0.85; }
+.divider { width: 1px; align-self: stretch; background: var(--hairline); }
+
+/* a caption bar for the live model: which moment is on, in the largest words that fit */
+.beat { display: flex; flex-direction: column; gap: 0.15em; align-items: flex-start; min-height: 5.2em; }
+.beat .beat-title { font-weight: 300; font-size: clamp(30px, 4.4vw, 84px); line-height: 1.2; color: var(--gold-hi); text-shadow: 0 2px 34px rgba(0, 0, 0, 0.7); }
+.beat .beat-line { font-size: clamp(16px, 1.55vw, 28px); color: var(--ink-2); max-width: 30em; text-shadow: 0 1px 20px rgba(0, 0, 0, 0.8); }
+.beat-title, .beat-line { transition: opacity 0.35s var(--ease-soft), transform 0.5s var(--ease); }
+.beat.is-swapping .beat-title, .beat.is-swapping .beat-line { opacity: 0; transform: translateY(8px); }
+
+body.calm .words > span { transform: none; transition: opacity 0.4s linear; }
+body.calm .chapter.is-active .words > span, body.calm .words.is-shown > span, body.calm .is-shown .words > span { transition-delay: 0s; }
+body.calm .hotspot::after { animation: none; opacity: 0.5; transform: scale(1.2); }

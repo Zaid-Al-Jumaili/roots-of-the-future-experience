@@ -1,0 +1,165 @@
+/* Chapter 7 · the whole evening: one shot of the plaza and one line of time under it */
+
+#ch-evening { justify-content: space-between; --ev-play: clamp(48px, 3.5vw, 66px); }
+
+/* the headline is the title card of the reception; it steps back once the evening is played or dragged */
+.ev-head { margin-top: clamp(4px, 1.6vh, 26px); transition: opacity 0.6s var(--ease-soft), transform 0.9s var(--ease); }
+.ev-head .h-1 { font-size: clamp(34px, 5.4vw, 104px); }
+#ch-evening:not(.is-rest) .ev-head { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+
+/* caption and transport; a floor of shade keeps them legible over the audience, and it is at its
+   deepest under the ruler, where the names cross the lit roots of the aisle */
+.ev-deck { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: clamp(4px, 1vh, 14px); }
+.ev-deck::before, .ev-deck::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.ev-deck::before {
+  inset-block: -9vh calc(-1 * (var(--bar) + 2vh)); inset-inline: -12vw;
+  background: linear-gradient(180deg, rgba(3, 5, 9, 0) 0%, rgba(3, 5, 9, 0.34) 26%, rgba(3, 5, 9, 0.66) 50%, rgba(3, 5, 9, 0.87) 68%, rgba(3, 5, 9, 0.92) 100%);
+}
+/* a darker pool behind the caption, on the reading side */
+.ev-deck::after {
+  inset-inline-start: -14vw; top: -7vh; width: min(84vw, 1500px); height: clamp(170px, 30vh, 420px);
+  background: radial-gradient(closest-side, rgba(3, 5, 9, 0.62), rgba(3, 5, 9, 0.3) 62%, rgba(3, 5, 9, 0));
+}
+/* the pool does the work: the type keeps only a tight edge and a wide, faint breath of shadow, so no
+   dark smudge hangs round the words on an evenly lit floor */
+#ch-evening .beat-title { text-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), 0 0 52px rgba(0, 0, 0, 0.5); }
+#ch-evening .beat-line { max-width: 36em; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 0, 0, 0.45); }
+
+/* the transport hangs from one line: the play button and the line of time share a centre */
+.ev-transport { display: flex; align-items: flex-start; gap: clamp(10px, 1.2vw, 22px); }
+
+/* play: the one gold control. At rest a slow ring leaves it, the only invitation on the page. */
+#ch-evening .ev-play {
+  position: relative; flex: none;
+  width: var(--ev-play); min-width: 48px; height: var(--ev-play); min-height: 48px;
+}
+.ev-play svg { width: 1.45em; height: 1.45em; }
+.ev-play::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 50%;
+  border: 1px solid var(--gold-hi); opacity: 0; pointer-events: none;
+}
+#ch-evening.is-rest .ev-play::after { animation: ev-ring 3.2s var(--ease-soft) infinite; }
+@keyframes ev-ring { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(1.75); opacity: 0; } }
+
+/* the line of time: scrubber, boundary ticks behind it, ruler under it */
+.ev-line { position: relative; flex: 1; min-width: 0; margin-top: calc((var(--ev-play) - 44px) / 2); }
+/* the shared scrubber, with a full 44 px to take hold of; it lies over the top of the ruler */
+#ch-evening .ev-line .scrub { z-index: 1; padding-block: 20px; }
+.ev-ticks { position: absolute; inset: 0; pointer-events: none; }
+.ev-ticks i {
+  position: absolute; inset-inline-start: calc(var(--at) * 100%);
+  top: 27px; bottom: 3px; width: 1px;
+  background: linear-gradient(180deg, rgba(247, 236, 214, 0.34), rgba(247, 236, 214, 0.04));
+}
+/* minute 29, the launch, and minute 32, the sky: a gold tick through the line with a small light on top */
+.ev-ticks i.is-gold {
+  top: 9px; width: 2px; margin-inline-start: -1px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, rgba(243, 200, 119, 0.18));
+  box-shadow: 0 0 10px rgba(243, 200, 119, 0.55);
+}
+.ev-ticks i.is-gold::before {
+  content: ""; position: absolute; left: 50%; top: -6px; width: 7px; height: 7px; margin-left: -3.5px;
+  transform: rotate(45deg); background: var(--gold-hi);
+  box-shadow: 0 0 12px 2px rgba(243, 200, 119, 0.8);
+}
+/* and its minute, so the two turns of the evening can be read off the line */
+.ev-ticks i.is-gold b {
+  position: absolute; inset-inline-start: 9px; top: -9px;
+  font-style: normal; font-weight: 500; font-size: clamp(14px, 0.84vw, 18px); line-height: 1;
+  color: var(--gold); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* the ruler: twelve names, each standing on its own stretch of the line (the width is set in the
+   script as a true share of the 46 minutes, so a name starts at its boundary tick) */
+.ev-ruler { display: flex; margin-top: -10px; }
+.ev-seg {
+  position: relative; flex: none; min-width: 0; min-height: max(44px, calc(2.6em + 6px));
+  padding: 3px 0; padding-inline: 8px 2px;
+  border: 0; background: none; cursor: pointer;
+  text-align: start; color: var(--ink-2);
+  font-weight: 500; font-size: clamp(14px, 0.9vw, 20px); line-height: 1.3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  transition: color 0.3s var(--ease-soft);
+}
+.ev-seg span { position: relative; display: block; overflow: hidden; }
+.ev-seg.is-tight span { visibility: hidden; }
+.ev-ruler.is-measuring .ev-seg { font-weight: 700; }
+/* the moment that is on: light falls from its stretch of the line and its name is the brightest on the ruler */
+.ev-seg::before {
+  content: ""; position: absolute; inset-inline: 1px 0; top: -9px; bottom: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 227, 166, 0.26), rgba(243, 200, 119, 0.1) 46%, rgba(243, 200, 119, 0));
+  opacity: 0; transition: opacity 0.6s var(--ease-soft);
+}
+.ev-seg.is-on::before { opacity: 1; }
+.ev-seg.is-gold { color: rgba(243, 200, 119, 0.92); }
+.ev-seg:hover { color: var(--ink); }
+.ev-seg.is-on { color: var(--gold-hi); font-weight: 700; text-shadow: 0 0 16px rgba(243, 200, 119, 0.55), 0 1px 6px rgba(0, 0, 0, 0.9); }
+
+/* the minute, large. The reception has no minute: the readout waits, and the caption names the moment. */
+.ev-clock {
+  flex: none;
+  display: grid; justify-items: center; align-content: start;
+  min-width: 3.4em; text-align: center;
+  transition: opacity 0.3s var(--ease-soft);
+}
+.ev-clock.is-before { opacity: 0; }
+.ev-clock-word { font-weight: 500; font-size: clamp(14px, 0.95vw, 19px); line-height: 1.5; color: var(--ink-2); }
+.ev-clock-num {
+  min-width: 2ch;
+  font-weight: 300; font-size: clamp(36px, 3.5vw, 70px); line-height: 1; color: var(--gold-hi);
+  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 860px) {
+  .ev-transport { align-items: center; }
+  .ev-line { margin-top: 0; }
+  .ev-ruler { display: none; }
+  .ev-ticks i:not(.is-gold) { display: none; }
+  #ch-evening .beat { min-height: 4.4em; }
+}
+/* phone held upright: play and the minute share a row, the line of time runs the full width under them */
+@media (max-width: 560px) {
+  .ev-transport { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "play clock" "line line"; column-gap: 12px; row-gap: 0; align-items: center; }
+  .ev-play { grid-area: play; }
+  .ev-line { grid-area: line; }
+  .ev-clock { grid-area: clock; justify-self: end; }
+  #ch-evening .beat-line { min-height: 3.2em; }      /* two lines held, so the title never jumps */
+  /* the two gold ticks are close here: their minutes stand on the outer sides */
+  .ev-ticks i[data-key="launch"] b { inset-inline-start: auto; inset-inline-end: 9px; }
+}
+/* phone on its side: no room under the stage for words. The reception keeps its one line over the
+   dim floor; once the ceremony is under way the caption takes the headline's place in the sky, on
+   the reading side of the crown, and the stage is left clear. */
+@media (max-height: 520px) {
+  .ev-transport { align-items: center; }
+  .ev-line { margin-top: 0; }
+  .ev-ruler { display: none; }
+  .ev-ticks i:not(.is-gold) { display: none; }
+  .ev-head .h-1 { font-size: clamp(26px, 10vh, 54px); }
+  #ch-evening:not(.is-rest) .ev-head { transition-duration: 0.25s; }
+  #ch-evening.is-rest .ev-head { transition-delay: 0.3s; }
+  .ev-clock-num { font-size: clamp(28px, 9vh, 40px); }
+  #ch-evening .beat { min-height: 0; }
+  #ch-evening .beat .beat-title { font-size: clamp(22px, 8vh, 40px); white-space: nowrap; }
+  #ch-evening:not(.is-under-way) .beat { flex-direction: row; align-items: baseline; gap: 0 0.8em; flex-wrap: wrap; }
+  .ev-deck { position: static; }
+  #ch-evening.is-under-way .ev-beat {
+    position: absolute; inset-block-start: calc(var(--bar) + 1vh + clamp(4px, 1.6vh, 26px)); inset-inline-start: var(--pad);
+    max-width: calc(50vw - var(--pad) - 33vh);          /* from the edge of the screen to the edge of the crown */
+  }
+  #ch-evening.is-under-way .ev-beat::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none; inset-block: -40%; inset-inline: -24% -34%;
+    background: radial-gradient(closest-side, rgba(3, 5, 9, 0.58), rgba(3, 5, 9, 0.28) 62%, rgba(3, 5, 9, 0));
+  }
+  /* only the transport is left at the foot of the picture: a shallower floor of shade */
+  .ev-deck::before {
+    inset-block: auto 0; inset-inline: 0; height: 46vh;
+    background: linear-gradient(180deg, rgba(3, 5, 9, 0) 0%, rgba(3, 5, 9, 0.4) 34%, rgba(3, 5, 9, 0.74) 62%, rgba(3, 5, 9, 0.86) 100%);
+  }
+  .ev-deck::after { display: none; }
+}
+
+body.calm #ch-evening.is-rest .ev-play::after { animation: none; }
+body.calm .ev-head { transition: opacity 0.4s linear; }
+body.calm #ch-evening:not(.is-rest) .ev-head { transform: none; }

@@ -1,0 +1,269 @@
+/* Roots of the Future · the preview film (film.js)
+   A black room: the picture, the words under it, and controls that step back.
+   Every class starts with film-. Colours and the type stack come from base.css; each has a
+   literal fallback so the player also stands on a page without it. Right to left; Arabic is
+   never letter-spaced. film.js sets data-layout on the root (box, fill or tall) and these
+   custom properties:
+     --film-ui           height of the bottom controls
+     --film-cap-bottom   where the caption sits, from the bottom of the screen (box and fill)
+     --film-cap-drop     how far it comes down when the controls step back
+     --film-band-top, --film-band-bottom   the picture window on a tall phone screen */
+
+.film {
+  --film-ink: var(--ink, #f7ecd6);
+  --film-ink-2: var(--ink-2, rgba(247, 236, 214, 0.74));
+  --film-gold: var(--gold, #f3c877);
+  --film-gold-hi: var(--gold-hi, #ffe3a6);
+  --film-hair: rgba(247, 236, 214, 0.24);
+  --film-pad: clamp(14px, 2.6vw, 48px);
+  --film-ease: var(--ease-soft, cubic-bezier(0.4, 0, 0.2, 1));
+  --film-ui: 112px;
+  --film-cap-bottom: 124px;
+
+  position: fixed; inset: 0; z-index: 40;
+  overflow: hidden;
+  background: #000;
+  color: var(--film-ink);
+  font-family: var(--font, "Dubai", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif);
+  font-size: clamp(16px, 1.15vw, 22px);
+  line-height: 1.5;
+  direction: rtl; text-align: start;
+  opacity: 0;
+  transition: opacity 0.45s var(--film-ease);
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.film.is-open { opacity: 1; }
+.film[hidden] { display: none; }
+.film *, .film *::before, .film *::after { box-sizing: border-box; }
+
+/* ---------- the picture ---------- */
+/* z-index 0 gives the stage its own stacking order: the two slots trade places inside it and never climb over the words */
+.film-stage { position: absolute; inset: 0; z-index: 0; cursor: pointer; }
+.film-picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+/* two slots: the shot on screen and the next one; film.js cross-dissolves them by opacity */
+.film-slot { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.film-slot.is-on { visibility: visible; }
+.film-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.film-video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; background: transparent; }
+/* a shot with a clip: the clip is the picture and the still under it rests, so the two are never seen through each other */
+.film-slot.has-video .film-canvas { visibility: hidden; }
+/* tall screens: film.js lays the clip on the picture window, and it gets the window's soft edges */
+.film[data-layout="tall"] .film-video {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 13%, #000 87%, transparent);
+}
+
+/* soft shades so the words read over any picture. They are light: the picture is the point.
+   The top one comes and goes with the title (film.js sets its opacity); the bottom one
+   stands behind the controls and all but leaves with them. */
+.film-shade { position: absolute; left: 0; right: 0; pointer-events: none; }
+.film-shade--top { top: 0; height: 22%; background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.26) 48%, rgba(0, 0, 0, 0)); }
+.film-shade--bottom { bottom: 0; height: 30%; background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.4) 34%, rgba(0, 0, 0, 0.12) 70%, rgba(0, 0, 0, 0)); transition: opacity 0.7s var(--film-ease); }
+
+/* ---------- captions: cinema subtitles ---------- */
+.film-capzone {
+  position: absolute; left: 0; right: 0; bottom: var(--film-cap-bottom);
+  display: flex; justify-content: center; align-items: flex-end;
+  padding: 0 var(--film-pad);
+  pointer-events: none;
+  transition: transform 0.6s var(--film-ease);
+}
+/* the controls have stepped back: the words come down into the room they left, off the middle of the picture */
+.film.is-idle .film-capzone { transform: translateY(var(--film-cap-drop, 0px)); }
+.film-caption {
+  margin: 0;
+  max-width: min(100%, 27em);
+  padding: 0.5em 2.4em 0.62em;
+  text-align: center;
+  font-weight: 500;
+  font-size: clamp(22px, 2.45vw, 48px);
+  line-height: 1.55;
+  color: #fff9ec;
+  /* a tight dark edge, then a wide soft one: reads over white fur and over bright water alike */
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 5px rgba(0, 0, 0, 0.85), 0 0 18px rgba(0, 0, 0, 0.8), 0 0 44px rgba(0, 0, 0, 0.6);
+  background: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.3) 58%, rgba(0, 0, 0, 0));
+  text-wrap: balance;
+  opacity: 0;
+}
+.film.no-captions .film-capzone { display: none; }
+
+/* the small label that says these are stills for now */
+.film-note {
+  position: absolute; top: clamp(16px, 2.9vh, 36px); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 0.65em;
+  margin: 0; padding: 0.36em 1.1em 0.42em;
+  border: 1px solid rgba(247, 236, 214, 0.16); border-radius: 999px;
+  background: rgba(0, 0, 0, 0.46);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--film-ink-2);
+  font-size: clamp(13px, 0.95vw, 17px); line-height: 1.5; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+.film-note::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--film-gold); }
+.film-note:empty { display: none; }
+
+/* ---------- top: what we are watching, and the way out ---------- */
+.film-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: max(clamp(12px, 2.2vh, 28px), env(safe-area-inset-top)) var(--film-pad) 0;
+  pointer-events: none;
+}
+.film-top > .film-btn { pointer-events: auto; }
+.film-heading { min-width: 0; display: flex; flex-direction: column; gap: 0.1em; }
+.film-tag {
+  display: inline-flex; align-items: center; gap: 0.6em;
+  color: var(--film-gold); font-weight: 500;
+  font-size: clamp(14px, 1.05vw, 20px); line-height: 1.5;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.7);
+}
+.film-tag::before { content: ""; flex: none; width: 2.2em; height: 1px; background: currentColor; opacity: 0.7; }
+.film-title {
+  margin: 0;
+  font-weight: 300; font-size: clamp(23px, 2.3vw, 46px); line-height: 1.3;
+  color: var(--film-ink);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8), 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- buttons ---------- */
+.film-btn {
+  flex: none;
+  display: inline-grid; place-items: center;
+  width: 48px; height: 48px; padding: 0;
+  border: 1px solid var(--film-hair); border-radius: 50%;
+  background: rgba(8, 9, 12, 0.5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--film-ink);
+  font: inherit; cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.25s var(--film-ease), border-color 0.25s var(--film-ease), color 0.25s var(--film-ease), transform 0.25s var(--film-ease), opacity 0.7s var(--film-ease);
+}
+.film-btn:hover { border-color: var(--film-gold); background: rgba(22, 22, 26, 0.74); }
+.film-btn:active { transform: scale(0.95); }
+.film-btn svg, .film-pill svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.film-btn svg .solid, .film-pill svg .solid { fill: currentColor; stroke: none; }
+.film-btn--main { width: 58px; height: 58px; border-color: rgba(243, 200, 119, 0.6); color: var(--film-gold-hi); }
+.film-btn--main svg { width: 26px; height: 26px; }
+.film-btn[hidden] { display: none; }
+
+.film :focus { outline: none; }
+.film-btn:focus-visible, .film-pill:focus-visible { outline: 2px solid var(--film-gold-hi); outline-offset: 3px; }
+
+/* ---------- bottom: transport on the right, sound on the left, the eleven shots under them ---------- */
+.film-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "a . b" "p p p";
+  align-items: center; column-gap: clamp(10px, 1.4vw, 24px);
+  padding: 0 var(--film-pad) max(8px, env(safe-area-inset-bottom));
+  transition: opacity 0.7s var(--film-ease);
+}
+.film-group { display: flex; align-items: center; gap: clamp(6px, 0.8vw, 12px); }
+.film-group--a { grid-area: a; }
+.film-group--b { grid-area: b; }
+.film-count {
+  margin-inline-start: clamp(4px, 0.8vw, 14px);
+  color: var(--film-ink-2);
+  font-size: clamp(14px, 1.05vw, 20px); white-space: nowrap;
+  font-feature-settings: "tnum";
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+/* eleven segments, first on the right; each is a button 44 px tall with a thin line in it */
+.film-progress { grid-area: p; display: flex; gap: clamp(3px, 0.5vw, 9px); min-width: 0; }
+.film-seg { position: relative; flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.film-seg::before, .film-seg i {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 3px; margin-top: -1.5px; border-radius: 3px;
+  transition: height 0.2s var(--film-ease), margin-top 0.2s var(--film-ease), background 0.2s var(--film-ease);
+}
+.film-seg::before { background: rgba(247, 236, 214, 0.22); }
+.film-seg i {
+  background: linear-gradient(270deg, var(--film-gold), var(--film-gold-hi));
+  box-shadow: 0 0 10px rgba(243, 200, 119, 0.45);
+  transform: scaleX(0); transform-origin: 100% 50%;      /* fills from the right */
+  transition: height 0.2s var(--film-ease), margin-top 0.2s var(--film-ease);
+}
+.film-seg[aria-current="true"]::before { background: rgba(247, 236, 214, 0.38); }
+.film-seg:hover::before, .film-seg:hover i, .film-seg:focus-visible::before, .film-seg:focus-visible i { height: 7px; margin-top: -3.5px; }
+.film-seg:focus-visible::before { box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--film-gold-hi); }
+
+/* ---------- the end: the title, once more or out ---------- */
+.film-end {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(20px, 4vh, 52px);
+  padding: var(--film-pad);
+  /* the last frame stays behind it as a memory: dark, a little out of focus */
+  background: radial-gradient(120% 95% at 50% 46%, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.9) 72%);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 1.4s var(--film-ease), visibility 0s linear 1.4s;
+}
+.film.is-ended .film-end { opacity: 1; visibility: visible; transition: opacity 1.4s var(--film-ease), visibility 0s; }
+.film-end-title {
+  margin: 0; text-align: center;
+  font-weight: 300; font-size: clamp(44px, 6.8vw, 140px); line-height: 1.2;
+  color: var(--film-gold-hi);
+  text-shadow: 0 0 60px rgba(243, 200, 119, 0.3), 0 2px 30px rgba(0, 0, 0, 0.6);
+}
+.film-end-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(10px, 1.2vw, 18px); }
+.film-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 52px; padding: 0.55em 1.5em;
+  border: 1px solid var(--film-hair); border-radius: 999px;
+  background: rgba(8, 9, 12, 0.5);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--film-ink);
+  font: inherit; font-weight: 500; font-size: clamp(16px, 1.3vw, 24px); line-height: 1.3;
+  cursor: pointer; touch-action: manipulation;
+  transition: background 0.25s var(--film-ease), border-color 0.25s var(--film-ease), transform 0.25s var(--film-ease);
+}
+.film-pill:hover { border-color: var(--film-gold); background: rgba(22, 22, 26, 0.74); }
+.film-pill:active { transform: scale(0.97); }
+.film-pill--gold {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffe7b0, #efb75a);
+  color: #221603;
+  box-shadow: 0 0 0 1px rgba(255, 227, 166, 0.35), 0 14px 44px -12px rgba(243, 200, 119, 0.6);
+}
+.film-pill--gold:hover { border-color: transparent; background: linear-gradient(180deg, #fff0cb, #f5c36c); }
+
+/* ---------- states ---------- */
+/* nobody is touching anything: the controls step back, the words stay. The title of a shot
+   stays for its first seconds and then follows (film.js sets its opacity frame by frame). */
+.film.is-idle, .film.is-idle .film-stage { cursor: none; }
+.film.is-idle .film-top > .film-btn, .film.is-idle .film-bottom { opacity: 0; pointer-events: none; }
+.film.is-idle .film-shade--bottom { opacity: 0.3; }
+/* the end card stands alone */
+.film.is-ended .film-top, .film.is-ended .film-bottom, .film.is-ended .film-capzone, .film.is-ended .film-note { opacity: 0; visibility: hidden; }
+.film.is-ended .film-stage { cursor: default; }
+
+/* ---------- tall phone screens: the picture is a wide window, the words sit under it ---------- */
+/* the title and the controls lie on black there: no shades needed */
+.film[data-layout="tall"] .film-shade { display: none; }
+.film[data-layout="tall"] .film-capzone { top: var(--film-band-bottom, 50%); bottom: var(--film-ui); align-items: center; transform: none; }
+.film[data-layout="tall"] .film-caption { font-size: clamp(22px, 6.2vw, 36px); padding-inline: 0.9em; }
+.film[data-layout="tall"] .film-note { top: calc(var(--film-band-top, 20%) - 40px); }
+.film[data-layout="tall"] .film-bottom { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 560px) {
+  .film-full { display: none; }                          /* phones fill the screen already */
+  .film-btn { width: 46px; height: 46px; }
+  .film-btn--main { width: 54px; height: 54px; }
+}
+/* phone landscape: one row (transport, the eleven shots, sound) */
+@media (max-height: 560px) {
+  .film-bottom { grid-template-areas: "a p b"; }
+  .film-btn { width: 44px; height: 44px; }
+  .film-btn--main { width: 48px; height: 48px; }
+  .film-btn--main svg { width: 22px; height: 22px; }
+  .film-caption { line-height: 1.45; padding-block: 0.3em 0.36em; }
+  .film-end-title { font-size: clamp(40px, 13vh, 80px); }
+}
+
+/* ---------- calm version, and review frames ---------- */
+body.calm .film, body.calm .film-shade, body.calm .film-btn, body.calm .film-bottom, body.calm .film-end, body.calm .film-capzone { transition-duration: 0.25s; }
+/* a frozen clock (?t= in the address) asks for a finished frame: nothing is caught mid-fade */
+.film.is-snap, .film.is-snap * { transition: none !important; }

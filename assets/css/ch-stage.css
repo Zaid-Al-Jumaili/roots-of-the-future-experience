@@ -1,0 +1,257 @@
+/* Roots of the Future · chapter 3: the stage (prefix sg-)
+   Layers, back to front: the plan sheet · the hotspot layer over the picture · the headline ·
+   the glass panel · the views row.
+   States on #ch-stage, all set by ch-stage.js:
+     data-view="front|vip|above|side|sky|seed|leaves|plan"   the view that is up
+     .has-points     this view has hotspots (the hint line shows)
+     .is-explored    a view was chosen or a point opened: the headline steps back to a small size
+     .is-hot         a hotspot is open: the headline leaves, the panel takes the reading side
+   Three layouts: landscape (boardroom), tall (a phone held upright: the picture is a band and the
+   words sit under it), short (a phone on its side: the views row moves to the top so the points
+   near the bottom of the picture stay free). */
+
+#ch-stage {
+  --sg-h: clamp(34px, min(5.4vw, 11vh), 104px);       /* headline size */
+  --sg-hot: clamp(52px, 3.3vw, 72px);                 /* touch size of a point */
+  justify-content: space-between;
+}
+
+/* ---------- headline ---------- */
+#ch-stage > .sg-head {
+  position: relative; z-index: 2;
+  pointer-events: none;                               /* the picture under it stays touchable */
+  transition: opacity 0.6s var(--ease-soft) 0.3s, visibility 0s;
+}
+.sg-title {
+  font-size: var(--sg-h); line-height: 1.2;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.8), 0 0 4px rgba(0, 0, 0, 0.45);     /* it sits on bright leaves in some views */
+  transform-origin: 100% 0;
+  transition: transform 1.1s var(--ease);
+}
+[dir="ltr"] .sg-title { transform-origin: 0 0; }
+.sg-sub {
+  font-size: clamp(16px, 1.45vw, 27px);
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.6s var(--ease-soft), transform 1.1s var(--ease);
+}
+#ch-stage.is-explored .sg-title { transform: scale(0.56); }
+#ch-stage.is-explored .sg-sub, #ch-stage:not(.has-points) .sg-sub { opacity: 0; }   /* the hint has done its work */
+#ch-stage.is-hot > .sg-head,
+#ch-stage[data-view="plan"] > .sg-head {
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.35s var(--ease-soft), visibility 0s linear 0.35s;
+}
+
+/* ---------- hotspots ---------- */
+#ch-stage > .sg-hots { position: absolute; inset: 0; z-index: 1; }
+#ch-stage .hotspot {
+  width: var(--sg-hot); height: var(--sg-hot);
+  margin: calc(var(--sg-hot) / -2) 0 0 calc(var(--sg-hot) / -2);
+  transition: opacity 0.7s var(--ease-soft) 0.15s, visibility 0s;
+}
+#ch-stage .hotspot::before {
+  width: calc(var(--sg-hot) * 0.29); height: calc(var(--sg-hot) * 0.29);
+  background: radial-gradient(circle at 42% 38%, #fffaf0, var(--gold-hi) 58%, var(--gold));
+  box-shadow: 0 0 0 2px rgba(5, 8, 14, 0.55), 0 0 0 6px rgba(255, 227, 166, 0.3), 0 0 28px 8px rgba(243, 200, 119, 0.75);
+}
+#ch-stage .hotspot::after { inset: 17%; }
+#ch-stage .hotspot.is-off {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.3s var(--ease-soft), visibility 0s linear 0.3s;
+}
+#ch-stage .hotspot:focus-visible { border-radius: 50%; outline-offset: -2px; }
+#ch-stage .hotspot span {
+  top: calc(100% - 5px);
+  transform: translateX(calc(-50% + var(--sg-dx, 0px)));      /* --sg-dx keeps a name near a side edge on the screen */
+  padding: 3px 14px 4px;
+  border: 1px solid rgba(243, 200, 119, 0.24);
+  background: rgba(5, 8, 14, 0.66);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--ink);
+  transition: border-color 0.3s var(--ease-soft), color 0.3s var(--ease-soft);
+}
+#ch-stage .hotspot.is-up span { top: auto; bottom: calc(100% - 5px); }
+#ch-stage .hotspot:hover span, #ch-stage .hotspot:focus-visible span { border-color: var(--gold-hi); color: var(--gold-hi); }
+
+/* ---------- the glass panel ---------- */
+#ch-stage > .sg-panel {
+  position: absolute; z-index: 4;
+  inset-block-start: calc(var(--bar) + 1vh);
+  inset-inline-start: var(--pad);
+  width: clamp(300px, 30vw, 600px);
+  max-height: calc(100% - (var(--bar) * 2 + 3vh) - clamp(62px, 9vh, 110px));    /* the views row stays free */
+  display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+  background: rgba(8, 10, 14, 0.7);
+  opacity: 0; visibility: hidden; transform: translateY(16px);
+  transition: opacity 0.35s var(--ease-soft), transform 0.5s var(--ease), visibility 0s linear 0.35s;
+}
+#ch-stage.is-hot > .sg-panel {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.7s var(--ease-soft) 0.35s, transform 0.9s var(--ease) 0.35s, visibility 0s;
+}
+#ch-stage > .sg-panel:focus-visible { border-radius: clamp(14px, 1.4vw, 26px); outline: 1px solid rgba(255, 227, 166, 0.7); outline-offset: 3px; }
+#ch-stage .sg-close {
+  position: absolute; z-index: 1;
+  inset-block-start: clamp(10px, 0.9vw, 16px); inset-inline-end: clamp(10px, 0.9vw, 16px);
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+  background: rgba(9, 11, 15, 0.3);
+}
+.sg-panel-in {
+  min-height: 0;
+  padding: clamp(18px, 1.9vw, 34px); padding-block-end: clamp(12px, 1.1vw, 20px);
+  display: flex; flex-direction: column; gap: clamp(8px, 1.1vh, 16px);
+}
+.sg-panel-title {
+  padding-inline-end: 50px;                           /* clear of the close button */
+  font-weight: 300; font-size: clamp(26px, 2.9vw, 54px); line-height: 1.25;
+  color: var(--gold-hi);
+}
+.sg-panel-body {
+  max-width: none;
+  font-size: clamp(16px, 1.32vw, 25px); line-height: 1.8;
+  color: rgba(247, 236, 214, 0.9); text-shadow: none;
+}
+.sg-panel-more:not(:empty) { margin-block-start: 2px; padding-block-start: 4px; border-block-start: 1px solid rgba(243, 200, 119, 0.16); }
+#ch-stage .more summary { min-height: 44px; }
+#ch-stage .more p { margin-top: 0.1em; font-size: clamp(14px, 1.05vw, 19px); }
+
+/* ---------- the views row ---------- */
+#ch-stage > .sg-foot {
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: clamp(14px, 2vw, 40px);
+  min-width: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-soft), visibility 0s;
+}
+.sg-foot > * { pointer-events: auto; }
+.sg-views { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: clamp(10px, 1.1vw, 20px); }
+.sg-tag { flex: none; }
+#ch-stage .chips {
+  flex-wrap: nowrap; min-width: 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: 5px; margin: -5px;                         /* room for the focus ring inside the scroller */
+}
+#ch-stage .chips::-webkit-scrollbar { display: none; }
+#ch-stage .chip { flex: none; white-space: nowrap; }
+.sg-note-wrap { flex: 0 1 clamp(150px, 15vw, 290px); min-width: 0; pointer-events: none; }
+.sg-note { max-width: 16em; margin-inline-start: auto; text-align: end; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9); }
+
+/* ---------- the plan: an architect's sheet ---------- */
+#ch-stage > .sg-plan {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+  visibility: hidden; transition: visibility 0s linear 0.5s;
+}
+#ch-stage[data-view="plan"] > .sg-plan { visibility: visible; transition: visibility 0s; }
+/* the fade is on the sheet itself, so its frosted backdrop fades with it */
+.sg-sheet {
+  position: absolute; --sg-w: 1;
+  border: 1px solid rgba(243, 200, 119, 0.13);
+  background: rgba(4, 7, 12, 0.74);
+  -webkit-backdrop-filter: blur(18px) saturate(0.75); backdrop-filter: blur(18px) saturate(0.75);
+  box-shadow: 0 50px 120px -50px rgba(0, 0, 0, 0.95);
+  opacity: 0; transition: opacity 0.5s var(--ease-soft);
+}
+#ch-stage[data-view="plan"] .sg-sheet { opacity: 1; transition: opacity 0.9s var(--ease-soft) 0.25s; }
+.sg-plan-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sg-plan-svg * { vector-effect: non-scaling-stroke; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.p-in { opacity: 0; transition: opacity 0.9s var(--ease-soft); }
+#ch-stage[data-view="plan"] .p-in { opacity: 1; transition-delay: calc(var(--i, 0) * 150ms + 350ms); }
+
+.p-corner { stroke: rgba(243, 200, 119, 0.6); stroke-width: 1px; }
+.p-cross { stroke: rgba(247, 236, 214, 0.2); stroke-width: 1px; }
+.p-tree { stroke: rgba(217, 185, 138, 0.26); stroke-width: 1px; stroke-dasharray: 1.5 4; fill: rgba(217, 185, 138, 0.025); }
+.p-dot { stroke: rgba(217, 185, 138, 0.4); stroke-width: 1px; }
+.p-deck { stroke: rgba(217, 185, 138, 0.9); stroke-width: calc(var(--sg-w) * 1.2px); fill: rgba(243, 200, 119, 0.05); }
+.p-step { stroke: rgba(243, 200, 119, 0.5); stroke-width: calc(var(--sg-w) * 0.8px); }
+.p-line { stroke: rgba(217, 185, 138, 0.55); stroke-width: calc(var(--sg-w) * 0.8px); }
+.p-wing { stroke: rgba(217, 185, 138, 0.7); stroke-width: calc(var(--sg-w) * 0.8px); fill: rgba(243, 200, 119, 0.1); }
+.p-led { stroke: var(--gold-hi); stroke-width: calc(var(--sg-w) * 1.8px); }
+.p-crown { stroke: var(--gold); stroke-width: calc(var(--sg-w) * 1.1px); stroke-dasharray: 7 5; fill: rgba(243, 200, 119, 0.045); }
+.p-limb { stroke: rgba(200, 132, 62, 0.8); stroke-width: calc(var(--sg-w) * 0.9px); }
+.p-base { stroke: rgba(243, 200, 119, 0.45); stroke-width: 1px; }
+.p-trunk { stroke: var(--gold-hi); stroke-width: calc(var(--sg-w) * 1.1px); fill: rgba(243, 200, 119, 0.12); }
+.p-block { stroke: rgba(217, 185, 138, 0.3); stroke-width: 1px; fill: rgba(243, 200, 119, 0.025); }
+.p-seat { stroke: rgba(247, 236, 214, 0.62); stroke-width: calc(var(--sg-w) * 2.1px); }
+.p-halo { stroke: rgba(243, 200, 119, 0.42); stroke-width: 1px; stroke-dasharray: 2 4; }
+.p-rootglow { stroke: rgba(243, 200, 119, 0.16); stroke-width: calc(var(--sg-w) * 6px); }
+.p-root { stroke: var(--gold-hi); stroke-width: calc(var(--sg-w) * 1.4px); }
+.p-twig { stroke: rgba(243, 200, 119, 0.6); stroke-width: calc(var(--sg-w) * 0.8px); }
+.p-plinth { stroke: rgba(217, 185, 138, 0.8); stroke-width: 1px; fill: rgba(217, 185, 138, 0.06); }
+.p-glass { stroke: var(--gold); stroke-width: 1px; fill: rgba(243, 200, 119, 0.1); }
+.p-ring { stroke: var(--gold-hi); stroke-width: 1px; }
+.p-seed { fill: var(--gold-hi); stroke: none; }
+.p-pulse { opacity: 0; }
+.p-pulse-halo { fill: rgba(255, 227, 166, 0.22); stroke: none; }
+.p-pulse-core { fill: #fff4d6; stroke: none; }
+.p-dim { stroke: rgba(247, 236, 214, 0.42); stroke-width: 1px; }
+.p-tick { stroke: rgba(247, 236, 214, 0.8); stroke-width: 1.2px; }
+.p-leader { stroke: rgba(247, 236, 214, 0.36); stroke-width: 1px; }
+.p-end { fill: rgba(247, 236, 214, 0.85); stroke: none; }
+
+.sg-plan-labels { list-style: none; margin: 0; padding: 0; }
+.sg-plan-label {
+  position: absolute; transform: translateY(-50%);
+  font-weight: 500; font-size: clamp(12.5px, 0.98vw, 18px); line-height: 1.45;
+  color: var(--ink-2); white-space: nowrap;
+  opacity: 0; transition: opacity 0.8s var(--ease-soft);
+}
+.sg-plan-label[data-a="c"] { transform: translate(-50%, -50%); text-align: center; }
+.sg-plan-label[data-a="l"] { text-align: left; }
+.sg-plan-label[data-a="r"] { text-align: right; }
+.sg-sheet[data-layout="tall"] .sg-plan-label { white-space: normal; }
+.sg-plan-block {
+  position: absolute;
+  padding-block-start: 0.6em; border-block-start: 1px solid var(--hairline);
+  text-align: start;
+  opacity: 0; transition: opacity 0.8s var(--ease-soft);
+}
+.sg-plan-title { font-weight: 300; font-size: clamp(17px, 1.5vw, 28px); line-height: 1.3; color: var(--gold-hi); white-space: nowrap; }
+.sg-plan-note { margin-top: 0.3em; }
+#ch-stage[data-view="plan"] .sg-plan-label,
+#ch-stage[data-view="plan"] .sg-plan-block { opacity: 1; transition-delay: 1.3s; }
+
+/* ---------- tall: a phone held upright. The picture is a band; the words sit under it. ---------- */
+@media (max-aspect-ratio: 20/23) {
+  #ch-stage { --sg-h: clamp(32px, 9vw, 64px); justify-content: flex-end; gap: clamp(10px, 1.5vh, 20px); }
+  #ch-stage.is-explored .sg-title, #ch-stage.is-explored .sg-sub { transform: none; }
+  #ch-stage > .sg-foot { flex-direction: column; align-items: stretch; gap: 8px; }
+  #ch-stage .chips { flex-wrap: wrap; overflow: visible; }
+  .sg-tag { display: none; }
+  .sg-note-wrap { flex: none; min-height: 1.7em; }
+  .sg-note { max-width: none; margin: 0; text-align: start; }
+  /* the panel is a sheet at the bottom, over the headline and the views */
+  #ch-stage > .sg-panel {
+    inset-inline: var(--pad); width: auto;
+    inset-block-start: auto; inset-block-end: calc(var(--bar) + 2vh);
+    max-height: calc(40% - var(--bar) - 2vh);
+  }
+  #ch-stage.is-hot > .sg-foot { opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease-soft), visibility 0s linear 0.3s; }
+}
+
+/* ---------- short: a phone on its side. The views row goes to the top. ---------- */
+@media (max-height: 520px) and (min-aspect-ratio: 20/23) {
+  #ch-stage { --sg-h: clamp(24px, 8.5vh, 40px); flex-direction: column-reverse; }
+  .sg-sub { display: none; }
+  #ch-stage.is-explored .sg-title { transform: none; }
+  #ch-stage > .sg-foot { flex-direction: column; align-items: flex-start; gap: 2px; max-width: 46%; }
+  .sg-views { max-width: 100%; }
+  .sg-tag { display: none; }
+  .sg-note-wrap { flex: none; }
+  .sg-note { max-width: none; margin: 0; text-align: start; }
+  #ch-stage > .sg-panel { width: clamp(260px, 40vw, 380px); max-height: calc(100% - var(--bar) * 2 - 3vh); }
+  #ch-stage.is-hot > .sg-foot { opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease-soft), visibility 0s linear 0.3s; }
+  .sg-note:not(:empty) { padding: 1px 10px; border-radius: 999px; background: rgba(5, 8, 14, 0.55); color: var(--ink-2); }
+  .sg-sheet[data-layout="small"] .sg-plan-label { white-space: normal; line-height: 1.3; }
+  .sg-sheet[data-layout="small"] .sg-plan-title { font-size: 16px; }
+  .sg-sheet[data-layout="small"] .sg-plan-note { font-size: 11.5px; line-height: 1.45; }
+  .sg-panel-in { padding: 14px 16px; gap: 6px; }
+  .sg-panel-title { font-size: 24px; }
+  .sg-panel-body { font-size: 15px; line-height: 1.65; }
+}
+
+/* ---------- calm version ---------- */
+body.calm .sg-title, body.calm .sg-sub { transition: opacity 0.4s linear; }
+body.calm #ch-stage > .sg-panel, body.calm #ch-stage.is-hot > .sg-panel { transform: none; transition: opacity 0.3s linear, visibility 0s; }
+body.calm #ch-stage[data-view="plan"] .p-in, body.calm #ch-stage[data-view="plan"] .sg-plan-label, body.calm #ch-stage[data-view="plan"] .sg-plan-block { transition-delay: 0s; }

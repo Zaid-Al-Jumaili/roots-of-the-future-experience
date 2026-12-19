@@ -1,0 +1,181 @@
+/* Chapter 5 · the sky: the promise as a photograph, then the live sky to play with.
+   Two beats share one frame (a one-cell grid); data-beat on the section says which is up.
+   The script measures where the oryx, the picture window and the formation sit and hands the
+   free room to the type as custom properties: --sk-col, --sk-under, --sk-capcol, --sk-capy. */
+
+#ch-sky {
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  --sk-col: 24vw; --sk-saycol: 36vw; --sk-under: 56vh; --sk-capcol: 18vw; --sk-capy: 0px;
+  --sk-tem: 3.1; --sk-nem: 4.6; --sk-sem: 17.6;
+}
+
+/* legibility: only where type sits, so neither the oryx nor the formation is dimmed.
+   The page is right-to-left only; the reading side is the right. */
+#ch-sky .sk-shade { position: absolute; inset: 0; pointer-events: none; }
+.sk-shade::before, .sk-shade::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s var(--ease-soft); }
+.sk-shade::before { background: radial-gradient(54% 31% at 100% 100%, rgba(3, 5, 9, 0.88) 0%, rgba(3, 5, 9, 0.62) 50%, rgba(3, 5, 9, 0) 100%), linear-gradient(180deg, rgba(3, 5, 9, 0) 80%, rgba(3, 5, 9, 0.34) 100%); }
+.sk-shade::after { background: linear-gradient(180deg, rgba(3, 5, 9, 0) 70%, rgba(3, 5, 9, 0.46) 86%, rgba(3, 5, 9, 0.72) 100%); }
+#ch-sky[data-beat="1"] .sk-shade::before, #ch-sky[data-beat="2"] .sk-shade::after { opacity: 1; }
+#ch-sky[data-lay="under"] .sk-shade::before, #ch-sky[data-lay="stack"] .sk-shade::before { background: none; }
+#ch-sky[data-lay="low"] .sk-shade::before { background: linear-gradient(180deg, rgba(3, 5, 9, 0) 44%, rgba(3, 5, 9, 0.72) 72%, rgba(3, 5, 9, 0.94) 100%); }
+
+/* ---------- the two beats ---------- */
+#ch-sky .sk-beat {
+  grid-area: 1 / 1; position: relative; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; pointer-events: none;
+  transition: opacity 0.7s var(--ease-soft) 0.2s, visibility 0s;
+}
+#ch-sky .sk-beat > * { pointer-events: auto; }
+#ch-sky[data-beat="2"] .sk-photo, #ch-sky[data-beat="1"] .sk-live {
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.4s var(--ease-soft), visibility 0s linear 0.4s;
+}
+#ch-sky[data-beat="2"] .sk-photo > *, #ch-sky[data-beat="1"] .sk-live > * { pointer-events: none; }
+
+/* ---------- beat 1: the photograph ---------- */
+.sk-photo { align-items: flex-start; }
+#ch-sky .sk-title {
+  --i: 0;
+  margin-top: clamp(0px, 1.4vh, 20px);
+  max-width: var(--sk-col);
+  font-size: clamp(30px, min(6.4vw, calc(var(--sk-col) / var(--sk-tem))), 124px);
+  line-height: 1.14;
+}
+.sk-explore { --i: 9; }
+#ch-sky .sk-say { text-shadow: 0 1px 22px rgba(0, 0, 0, 0.75), 0 0 3px rgba(0, 0, 0, 0.6); }
+#ch-sky.is-active .sk-say > span { transition-delay: calc(var(--i, 0) * 70ms + var(--sk-say-at, 520ms)); }
+/* a beat that is down holds its pieces back, so they rise again, one after another, when it returns;
+   so does the whole chapter until its first frame (.sk-go), which lets a deep link rise like any arrival */
+#ch-sky:not(.sk-go) .rise, #ch-sky[data-beat="2"] .sk-photo .rise, #ch-sky[data-beat="1"] .sk-live .rise { opacity: 0; transform: translateY(22px); transition-delay: 0s; }
+#ch-sky:not(.sk-go) .sk-say > span, #ch-sky[data-beat="2"] .sk-say > span { opacity: 0; transform: translateY(0.35em); transition-delay: 0s; }
+#ch-sky.no-model .sk-explore { display: none; }
+
+/* arriving: the camera lifts from the tree first, then the headline, the voice, the button */
+#ch-sky.is-arriving { --sk-say-at: 2300ms; }
+#ch-sky.is-arriving .sk-title { --i: 15; }
+#ch-sky.is-arriving .sk-explore { --i: 31; }
+/* arriving from footage that has already looked up: no camera move, the type only waits for the dissolve */
+#ch-sky.is-opening { --sk-say-at: 1700ms; }
+#ch-sky.is-opening .sk-title { --i: 9; }
+#ch-sky.is-opening .sk-explore { --i: 23; }
+
+/* side: headline and button in the sky beside the oryx; the voice low, right of the aisle, a sentence a line */
+#ch-sky[data-lay="side"] .sk-explore { order: 1; margin-top: clamp(12px, 2.8vh, 34px); }
+#ch-sky[data-lay="side"] .sk-say {
+  order: 2; margin-top: auto; max-width: var(--sk-saycol);
+  font-size: clamp(18px, min(2vw, calc(var(--sk-saycol) / var(--sk-sem))), 40px); line-height: 1.4;
+}
+#ch-sky:not([data-lay="side"]) .sk-say br { display: none; }
+/* stack: the whole of it in the sky beside the oryx */
+#ch-sky[data-lay="stack"] .sk-say { max-width: var(--sk-col); margin-top: clamp(6px, 1.6vh, 16px); font-size: clamp(15px, 1.75vw, 26px); line-height: 1.5; }
+#ch-sky[data-lay="stack"] .sk-explore { margin-top: clamp(10px, 2.2vh, 22px); max-width: var(--sk-col); min-height: 48px; padding: 0.5em 1.1em; font-size: clamp(15px, 1.5vw, 22px); }
+/* low: no room beside the oryx, everything low over the audience */
+#ch-sky[data-lay="low"] .sk-photo { justify-content: flex-end; gap: clamp(6px, 1.2vh, 14px); }
+#ch-sky[data-lay="low"] .sk-title { margin: 0; max-width: none; font-size: clamp(32px, 6.4vw, 96px); }
+#ch-sky[data-lay="low"] .sk-say { max-width: 30em; font-size: clamp(17px, 2vw, 30px); }
+/* under: tall phones; the picture is a window in the upper half and the type sits under it */
+#ch-sky[data-lay="under"] .sk-photo { justify-content: center; padding-top: var(--sk-under); gap: clamp(8px, 1.5vh, 18px); }
+#ch-sky[data-lay="under"] .sk-title { margin: 0; max-width: none; font-size: clamp(34px, 10.5vw, 96px); }
+#ch-sky[data-lay="under"] .sk-say { font-size: clamp(19px, 5.2vw, 34px); line-height: 1.5; }
+#ch-sky[data-lay="under"] .sk-explore { margin-top: clamp(4px, 1vh, 12px); }
+
+/* ---------- beat 2: the live sky ---------- */
+/* A caption for the sky, and low down two quiet groups that leave the middle of the frame, where
+   the trunk stands, free: the formations on the reading side, the drone count on the far side. */
+#ch-sky .sk-live {
+  display: grid; column-gap: clamp(14px, 2vw, 40px);
+  grid-template: "cap cap" auto ". ." minmax(0, 1fr) "forms counts" auto / minmax(0, 1fr) auto;
+}
+
+/* the caption: which formation, drawn with how many drones */
+.sk-cap {
+  --i: 0;
+  grid-area: cap; justify-self: start; max-width: var(--sk-capcol);
+  margin-top: calc(clamp(0px, 1.4vh, 20px) + var(--sk-capy));
+  display: flex; flex-direction: column; align-items: flex-start;
+}
+.sk-tag { gap: 0.7em; }
+.sk-idx { color: var(--ink-2); }
+.sk-name {
+  font-weight: 300; line-height: 1.24; white-space: nowrap; color: var(--ink);
+  font-size: clamp(28px, min(5.2vw, calc(var(--sk-capcol) / var(--sk-nem))), 100px);
+  text-shadow: 0 2px 34px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.26s var(--ease-soft), transform 0.45s var(--ease);
+}
+.sk-cap.is-swapping .sk-name { opacity: 0; transform: translateY(8px); }
+.sk-count { display: flex; align-items: baseline; gap: 0.45em; color: var(--ink-2); font-weight: 500; font-size: clamp(14px, 1.25vw, 24px); text-shadow: 0 1px 18px rgba(0, 0, 0, 0.8); }
+.sk-count b { font-weight: 300; font-size: clamp(30px, 3.4vw, 68px); line-height: 1.15; color: var(--gold-hi); text-shadow: 0 0 40px rgba(243, 200, 119, 0.3); }
+.sk-cap[data-at="top"] .sk-name { font-size: clamp(30px, 9vw, 72px); }
+
+/* the two groups */
+.sk-side { display: flex; flex-direction: column; gap: clamp(4px, 0.9vh, 10px); min-width: 0; align-self: end; }
+/* the formations stay on the reading side of the trunk: they wrap rather than cross it */
+.sk-side--forms { --i: 3; grid-area: forms; align-items: flex-start; justify-self: start; max-width: calc(46.5vw - var(--pad)); }
+.sk-side--counts { --i: 5; grid-area: counts; align-items: flex-end; gap: clamp(7px, 0.9vh, 10px); }   /* never less than the chips' touch area needs */
+.sk-play { flex: none; }
+.sk-play-icon { display: inline-flex; }
+.sk-play-text { display: inline-grid; justify-items: center; }
+.sk-play-text > span { grid-area: 1 / 1; transition: opacity 0.25s var(--ease-soft); }
+.sk-play[data-on="1"] .sk-play-text > span:first-child, .sk-play:not([data-on="1"]) .sk-play-text > span:last-child { opacity: 0; visibility: hidden; }
+.sk-forms .chip { white-space: nowrap; }
+.sk-counts { display: flex; align-items: center; gap: clamp(8px, 0.8vw, 14px); }
+.sk-lab { color: var(--ink-2); font-weight: 500; font-size: clamp(13px, 1vw, 18px); white-space: nowrap; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85); }
+/* small chips, full-size touch target */
+.sk-counts .chip { position: relative; }
+.sk-counts .chip::after { content: ""; position: absolute; inset: -5px -1px; }   /* measured from inside the 1px border: 46px in all */
+.sk-side .note { color: rgba(247, 236, 214, 0.64); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9); pointer-events: none; }
+.sk-fallback { min-height: 2em; display: flex; align-items: center; }
+.sk-foot { display: flex; align-items: center; gap: clamp(6px, 0.8vw, 14px); }
+.sk-back {
+  flex: none; min-height: 44px; padding: 0.2em 0.9em; margin-inline-end: -0.9em; margin-block: -3px;
+  border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--ink-2); font-size: clamp(13.5px, 1vw, 18px); white-space: nowrap;
+}
+.sk-back:hover { color: var(--ink); border-color: var(--hairline); background: var(--glass); }
+.sk-back:focus-visible { outline-offset: -1px; }   /* the ring hugs the pill: it stays clear of the count chips above */
+
+/* ---------- small screens ---------- */
+/* between a phone and a laptop the seven formations make two even rows */
+@media (max-width: 1279px) {
+  .sk-side--forms { max-width: min(calc(46.5vw - var(--pad)), 300px); }
+}
+/* the play button gives up its words (it keeps its name) and stands at the head of the formations */
+@media (max-width: 720px), (max-height: 520px) {
+  .sk-side--forms { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 8px; }
+  .sk-fallback { grid-column: 1 / -1; min-height: 0; }
+  .sk-play-text { display: none; }
+  .sk-play { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  .sk-forms { gap: 6px; }
+  .sk-forms .chip { min-height: 44px; padding: 0.25em 0.8em; }
+}
+/* phones upright: one column, the formations above the drone count */
+@media (max-width: 720px) and (min-height: 521px) {
+  #ch-sky .sk-live { grid-template: "cap" auto "." minmax(0, 1fr) "forms" auto "counts" auto / minmax(0, 1fr); row-gap: 8px; }
+  .sk-shade::after { background: linear-gradient(180deg, rgba(3, 5, 9, 0) 52%, rgba(3, 5, 9, 0.62) 68%, rgba(3, 5, 9, 0.86) 100%); }
+  .sk-side--forms { justify-self: stretch; max-width: none; }
+  .sk-side--counts { align-items: stretch; gap: 4px; }   /* the chips' touch area ends where the button under them begins */
+  .sk-counts, .sk-foot { justify-content: space-between; }
+  .sk-back { margin-block: 0; }
+}
+/* phones on their side: the formations in two rows on the reading side, clear of the tree */
+@media (max-height: 520px) {
+  #ch-sky .sk-title { margin-top: 0; font-size: clamp(26px, min(12vh, calc(var(--sk-col) / var(--sk-tem))), 60px); }
+  #ch-sky[data-lay] .sk-say { margin-top: 4px; font-size: clamp(14px, 4.2vh, 20px); line-height: 1.42; }
+  #ch-sky[data-lay] .sk-explore { margin-top: 8px; min-height: 44px; padding: 0.3em 1.1em; font-size: 15px; }
+  .sk-cap { margin-top: var(--sk-capy); }
+  .sk-tag { white-space: nowrap; }
+  .sk-tag::before { display: none; }
+  .sk-name { font-size: clamp(22px, min(9vh, calc(var(--sk-capcol) / var(--sk-nem))), 44px); }
+  .sk-count b { font-size: clamp(22px, 7.5vh, 34px); }
+  .sk-side--forms { max-width: 292px; }
+  .sk-fallback { order: -1; }
+  .sk-forms .chip { min-width: 44px; padding: 0.2em 0.5em; font-size: 14px; }
+  /* the far side, top to bottom: back to the photograph, the note, the drone count */
+  .sk-side--counts { flex-direction: column-reverse; gap: 2px; }
+  .sk-foot { flex-direction: column-reverse; align-items: flex-end; gap: 0; }
+  .sk-back { margin-block: 0; }
+}
+
+/* ---------- calm version ---------- */
+body.calm #ch-sky[data-beat] .sk-beat .rise, body.calm #ch-sky[data-beat] .sk-say > span { transform: none; transition-delay: 0s; }
+body.calm .sk-cap.is-swapping .sk-name { transform: none; }

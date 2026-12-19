@@ -1,0 +1,123 @@
+/* Chapter 2 · the story: four threads of old Al Ain, each one photograph that is quietly alive.
+   Type sits on the reading side (right) on wide screens, and under the picture window on tall
+   phones: the script puts class st-side or st-band on the section, with --st-top at the lower
+   edge of that window. */
+
+#ch-story { --st-top: 56%; }
+
+/* ---------- the reading side is shaded by the chapter itself ----------
+   The shell's side scrim would dull the moon of the last thread to a grey disc, and the shell's
+   scrims cannot cross-fade from one thread to the next. These two layers can: --side is that
+   same side scrim, --low gathers under the type and keeps clear of the upper corner. The shell
+   scrim underneath is 'edges' (wide screens) or 'bottom' (tall phones, no shade here). */
+#ch-story .st-shade {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0; transition: opacity 1.4s var(--ease-soft);
+}
+.st-shade--side { background: linear-gradient(270deg, rgba(3, 5, 9, 0.86) 0%, rgba(3, 5, 9, 0.5) 34%, rgba(3, 5, 9, 0) 62%); }
+.st-shade--low { background: radial-gradient(ellipse 52% 74% at 100% 80%, rgba(3, 5, 9, 0.84) 0%, rgba(3, 5, 9, 0.6) 42%, rgba(3, 5, 9, 0.22) 72%, rgba(3, 5, 9, 0) 100%); }
+#ch-story.st-side .st-shade--side { opacity: 1; }
+#ch-story.st-side[data-thread="shade"] .st-shade--low { opacity: 0.7; }      /* lit leaves hang behind the type there */
+#ch-story.st-side[data-thread="home"] .st-shade--side { opacity: 0; }
+#ch-story.st-side[data-thread="home"] .st-shade--low { opacity: 1; }
+
+/* ---------- the reading column ---------- */
+.st-col {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: clamp(16px, 3.2vh, 40px);
+  align-self: flex-start;
+  width: clamp(300px, 38vw, 48em);
+  max-width: 100%;
+}
+.st-type { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(2px, 0.7vh, 12px); width: 100%; }
+
+.st-title {
+  font-size: clamp(36px, 5vw, 108px); line-height: 1.24;
+  text-wrap: balance;
+  text-shadow: 0 2px 34px rgba(0, 0, 0, 0.7), 0 0 5px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.5s var(--ease-soft), transform 0.7s var(--ease);
+}
+.st-line {
+  font-size: clamp(19px, 2.02vw, 40px); line-height: 1.6;
+  max-width: 100%;
+  color: var(--ink);
+  text-shadow: 0 1px 22px rgba(0, 0, 0, 0.85), 0 0 4px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s var(--ease-soft);
+}
+/* one thread hands over to the next: the headline and its line step out, then the new ones arrive */
+.st-type.is-swapping .st-title { opacity: 0; transform: translateY(10px); transition-duration: 0.26s; }
+.st-type.is-swapping .st-line { opacity: 0; }
+
+/* ---------- the selector: four small pictures, one of them lit ---------- */
+.st-pick { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(4px, 0.8vh, 10px); width: 100%; }
+#ch-story .st-threads {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 0.85vw, 18px);
+  width: min(100%, clamp(280px, 29vw, 34em));
+}
+#ch-story .st-threads .chip {
+  position: relative;
+  display: flex; flex-direction: column; align-items: stretch; gap: clamp(3px, 0.5vh, 8px);
+  min-width: 0; min-height: 44px; padding: 0;
+  border: 0; border-radius: clamp(8px, 0.7vw, 14px);
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--ink-2);
+  font-size: clamp(13.5px, 1.05vw, 20px); line-height: 1.4; text-align: center;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+  transition: color 0.4s var(--ease-soft), transform 0.25s var(--ease);
+}
+.st-thumb {
+  position: relative; display: block;
+  aspect-ratio: 16 / 10;                 /* keep in step with THUMB in ch-story.js */
+  border-radius: inherit;
+  background-color: #0b0d12; background-repeat: no-repeat;
+  box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.9);
+  opacity: 0.56;
+  transition: opacity 0.6s var(--ease-soft);
+}
+/* the ring of the lit one: a separate layer, so only opacity moves */
+.st-thumb::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--gold-hi), 0 0 24px -2px var(--accent);
+  opacity: 0; transition: opacity 0.6s var(--ease-soft);
+}
+.st-thumb::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(247, 236, 214, 0.22);
+}
+#ch-story .st-threads .chip:hover { color: var(--ink); }
+#ch-story .st-threads .chip:hover .st-thumb { opacity: 0.85; }
+#ch-story .st-threads .chip[aria-checked="true"] { background: none; color: var(--gold-hi); }
+#ch-story .st-threads .chip[aria-checked="true"] .st-thumb { opacity: 1; }
+#ch-story .st-threads .chip[aria-checked="true"] .st-thumb::after { opacity: 1; }
+#ch-story .st-threads .chip:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; border-radius: clamp(8px, 0.7vw, 14px); }
+.st-sub { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9); }
+
+/* ---------- tall phones: the type lives under the picture window ---------- */
+#ch-story.st-band .st-col {
+  position: absolute; inset-inline: var(--pad);
+  top: var(--st-top); bottom: calc(var(--bar) + 2vh);
+  width: auto; align-self: auto;
+  justify-content: space-between; gap: 10px;
+}
+#ch-story.st-band .st-title { font-size: clamp(32px, 9.6vw, 76px); line-height: 1.22; }
+#ch-story.st-band .st-line { font-size: clamp(17px, 4.9vw, 34px); line-height: 1.55; }
+#ch-story.st-band .st-threads { width: 100%; gap: clamp(8px, 2.4vw, 20px); }
+#ch-story.st-band .st-threads .chip { font-size: clamp(13px, 3.5vw, 22px); }
+
+@media (max-height: 700px) {
+  #ch-story.st-band .st-title { font-size: clamp(28px, 8.4vw, 60px); }
+  #ch-story.st-band .st-line { font-size: clamp(15.5px, 4.4vw, 26px); }
+  #ch-story.st-band .st-sub { display: none; }
+}
+
+/* ---------- short, wide screens (a phone on its side) ---------- */
+@media (max-height: 520px) {
+  #ch-story.st-side .st-col { width: clamp(280px, 44vw, 40em); gap: clamp(8px, 2.6vh, 16px); }
+  #ch-story.st-side .st-title { font-size: clamp(26px, 10.5vh, 50px); }
+  #ch-story.st-side .st-line { font-size: clamp(15px, 4.6vh, 22px); line-height: 1.5; }
+  #ch-story.st-side .st-threads { width: min(64%, 300px); }
+  #ch-story.st-side .st-sub { display: none; }           /* no room for the caption: the four labels say it */
+  #ch-story.st-side .st-threads .chip { font-size: 13px; }
+}
